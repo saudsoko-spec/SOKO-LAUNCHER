@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOKO Launcher — v1.0</title>
+  <style>
+    :root {
+      --bg-main: #080b10;
+      --bg-panel: #0f141f;
+      --bg-card: #151d2e;
+      --bg-elevated: #1c273d;
+      --bg-input: #0b0f17;
+      --border: #243048;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --success: #15803d;
+      --danger: #dc2626;
+      --discord: #5865F2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg-main);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover { border-color: #465d88; filter: brightness(1.08); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.success { background: var(--success); border-color: #16a34a; color: #fff; }
+    .btn.danger { background: rgba(220, 38, 38, 0.16); border-color: rgba(220, 38, 38, 0.5); color: #fca5a5; }
+    .btn.sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+
+    .input, .select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus { border-color: var(--accent); }
+    .input::placeholder { color: var(--muted); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #a5b4fc;
+    }
+
+    .landing-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    .landing-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .landing-hero {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 24px;
+      align-items: center;
+      padding: 28px;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.24), transparent 48%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.14), transparent 45%),
+        var(--bg-panel);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .landing-hero h1 {
+      margin: 10px 0;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .landing-hero p {
+      margin: 0 0 18px 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .logo-showcase {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .info-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .info-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .info-card p, .info-card li {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.18), transparent 45%),
+        var(--bg-main);
+    }
+
+    .auth-card, .setup-card {
+      width: 100%;
+      max-width: 490px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-card { text-align: center; }
+
+    .oauth-stack { display: flex; flex-direction: column; gap: 11px; margin-top: 18px; }
+    .oauth-discord { background: var(--discord); border-color: var(--discord); color: #fff; }
+    .oauth-google { background: #ffffff; border-color: #e2e8f0; color: #0f172a; }
+    .oauth-ms { background: #1f2937; border-color: #374151; color: #fff; }
+
+    .form-group { margin-bottom: 15px; text-align: start; }
+    .form-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #e2e8f0; }
+    .dob-grid { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 8px; }
+    .avatar-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .avatar-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      background: var(--bg-input);
+      flex-shrink: 0;
+    }
+
+    .error-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(220, 38, 38, 0.5);
+      color: #fecaca;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .error-banner.show { display: block; }
+
+    .launcher-shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+
+    .sidebar {
+      background: var(--bg-panel);
+      border-inline-end: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .nav-menu { display: flex; flex-direction: column; gap: 6px; }
+
+    .nav-item {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-item:hover { background: var(--bg-card); color: var(--text); }
+    .nav-item.active { background: rgba(99, 102, 241, 0.18); border-color: rgba(99, 102, 241, 0.45); color: #fff; }
+
+    .sidebar-user {
+      margin-top: auto;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .sidebar-user img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
+
+    .main-content { display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      height: 60px;
+      padding: 0 20px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .workspace { padding: 20px; max-width: 1440px; width: 100%; margin: 0 auto; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cluster { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .cats-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-cover {
+      position: relative;
+      height: 142px;
+      background: #101624;
+      cursor: pointer;
+    }
+
+    .game-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .tag-genre {
+      position: absolute;
+      top: 8px;
+      inset-inline-start: 8px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(8, 11, 16, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tag-rate {
+      position: absolute;
+      bottom: 8px;
+      inset-inline-end: 8px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(8, 11, 16, 0.88);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .game-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .game-title { font-size: 15px; font-weight: 800; cursor: pointer; }
+    .game-meta { font-size: 11px; color: var(--muted); }
+    .game-desc {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .game-actions { margin-top: auto; padding-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .game-actions .btn { flex: 1; }
+
+    .panel-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child { border-bottom: none; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .spec-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+    }
+
+    .source-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 880px) {
+      .launcher-shell, .landing-hero { grid-template-columns: 1fr; }
+      .sidebar { border-inline-end: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div id="screen-landing" class="landing-wrap">
+    <header class="landing-nav">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="pill">SOKO LAUNCHER - v1.0</span>
+        <strong style="font-size:17px;">SOKO Launcher</strong>
+      </div>
+      <div class="cluster">
+        <button type="button" id="land-lang-ar" class="btn sm primary">العربية</button>
+        <button type="button" id="land-lang-en" class="btn sm">English</button>
+        <button type="button" id="go-to-app-btn" class="btn sm primary" data-i18n="openLauncherBtn">فتح اللانشر</button>
+      </div>
+    </header>
+
+    <section class="landing-hero">
+      <div>
+        <span class="pill" data-i18n="releasePill">الإصدار الأول - Release v1.0</span>
+        <h1 data-i18n="landHeroTitle">منصة SOKO Launcher لإدارة الألعاب والمصادر</h1>
+        <p data-i18n="landHeroDesc">
+          النسخة الأولى من SOKO Launcher مصممة لتجميع كتالوج الألعاب، إضافة مصادر التحميل الخاصة بك، ربط الألعاب من ملفاتك، وحساب ساعات اللعب الفعلية في واجهة تدعم العربية والإنجليزية.
+        </p>
+        <div class="cluster">
+          <button type="button" id="download-installer-btn" class="btn primary" data-i18n="installLauncherBtn">تثبيت اللانشر (اختصار سطح المكتب)</button>
+          <button type="button" id="hero-start-btn" class="btn" data-i18n="startNowBtn">ابدأ الآن في المتصفح</button>
+        </div>
+      </div>
+
+      <div class="logo-showcase">
+        <svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:10px;">
+          <rect width="96" height="96" rx="22" fill="#161f33" stroke="#6366f1" stroke-width="2.5"/>
+          <path d="M28 62L48 26L68 62H56L48 47L40 62H28Z" fill="#818cf8"/>
+          <circle cx="48" cy="68" r="5" fill="#34d399"/>
+        </svg>
+        <div style="font-size:18px;font-weight:900;">SOKO LAUNCHER</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">Version 1.0.0 - GitHub Edition</div>
+      </div>
+    </section>
+
+    <section class="features-grid">
+      <div class="info-card">
+        <h3 data-i18n="feat1Title">كتالوج ضخم (500 لعبة)</h3>
+        <p data-i18n="feat1Desc">تصفح 500 لعبة مصنفة (رعب، سولز، أكشن، مغامرة، تقمص أدوار، بقاء، إندي، استراتيجية، رياضة) مع الوصف والناشر والتاريخ والتقييم.</p>
+      </div>
+      <div class="info-card">
+        <h3 data-i18n="feat2Title">مصادر مخصصة وملفات محلية</h3>
+        <p data-i18n="feat2Desc">أضف مصادرك الخاصة للتحميل أو أضف ألعابك الموجودة على جهازك مباشرة إلى مكتبتك.</p>
+      </div>
+      <div class="info-card">
+        <h3 data-i18n="feat3Title">تشغيل وحساب ساعات اللعب</h3>
+        <p data-i18n="feat3Desc">شغّل الألعاب من المكتبة واحسب وقت اللعب الفعلي بالساعات والدقائق والثواني بشكل تلقائي.</p>
+      </div>
+    </section>
+
+    <section class="info-card">
+      <h3 data-i18n="howToUseTitle">طريقة الاستخدام</h3>
+      <ul style="padding-inline-start:18px;margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+        <li data-i18n="howStep1">1. حمّل ملف التثبيت/الاختصار من زر "تثبيت اللانشر" لإنشاء اختصار على سطح المكتب، أو اضغط "ابدأ الآن".</li>
+        <li data-i18n="howStep2">2. سجّل الدخول عبر Discord أو Google أو Microsoft ثم أكمل اسم المستخدم (3 أحرف فأكثر دون تكرار) وتاريخ الميلاد والصورة.</li>
+        <li data-i18n="howStep3">3. أضف مصادرك من "إضافة مصدر" واختر الألعاب من المتجر أو أضف ملفات ألعابك، ثم شغّلها من المكتبة لاحتساب ساعات اللعب.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section id="screen-welcome" class="auth-screen hidden">
+    <div class="auth-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <button type="button" id="back-to-landing-btn" class="btn sm" data-i18n="backToLanding">صفحة التعريف</button>
+        <div class="cluster">
+          <button type="button" id="auth-lang-ar" class="btn sm primary">العربية</button>
+          <button type="button" id="auth-lang-en" class="btn sm">English</button>
+        </div>
+      </div>
+
+      <span class="pill">SOKO LAUNCHER - v1.0</span>
+      <h2 style="margin:12px 0 6px;font-size:24px;font-weight:900;" data-i18n="welcomeTitle">تسجيل الدخول إلى SOKO</h2>
+      <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.6;" data-i18n="welcomeSub">
+        اختر مزود الحساب للمتابعة إلى إعداد ملفك الشخصي.
+      </p>
+
+      <div class="oauth-stack">
+        <button type="button" id="btn-auth-discord" class="btn oauth-discord" data-i18n="loginDiscord">تسجيل الدخول عبر Discord</button>
+        <button type="button" id="btn-auth-google" class="btn oauth-google" data-i18n="loginGoogle">تسجيل الدخول عبر Google</button>
+        <button type="button" id="btn-auth-ms" class="btn oauth-ms" data-i18n="loginMicrosoft">تسجيل الدخول عبر Microsoft</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-setup" class="auth-screen hidden">
+    <div class="setup-card">
+      <span class="pill" id="setup-provider-tag">DISCORD</span>
+      <h2 style="margin:10px 0 6px;font-size:22px;font-weight:900;" data-i18n="setupTitle">إعداد ملفك الشخصي</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13px;" data-i18n="setupSub">
+        اسم المستخدم 3 أحرف على الأقل ولا يتكرر (بالعربية أو الإنجليزية).
+      </p>
+
+      <div id="setup-err" class="error-banner"></div>
+
+      <div class="form-group">
+        <label class="form-label" for="setup-user-input" data-i18n="usernameLabel">اسم المستخدم</label>
+        <input id="setup-user-input" class="input" style="width:100%;" type="text" placeholder="soko_player" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="dobLabel">تاريخ الميلاد (اليوم / الشهر / السنة)</label>
+        <div class="dob-grid">
+          <select id="setup-day" class="select"></select>
+          <select id="setup-month" class="select"></select>
+          <select id="setup-year" class="select"></select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="avatarLabel">صورة الحساب (رابط أو من الملفات)</label>
+        <div class="avatar-row">
+          <img id="setup-avatar-img" class="avatar-circle" src="" alt="Avatar" />
+          <input id="setup-avatar-url" class="input" type="url" style="flex:1;min-width:170px;" placeholder="https://example.com/avatar.png" />
+          <label for="setup-avatar-file" class="btn sm" data-i18n="pickFile">من الملفات</label>
+          <input id="setup-avatar-file" type="file" accept="image/*" style="display:none;" />
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:18px;">
+        <button type="button" id="setup-back-btn" class="btn" data-i18n="backBtn">رجوع</button>
+        <button type="button" id="setup-enter-btn" class="btn primary" style="flex:1;" data-i18n="enterLauncher">دخول إلى اللانشر</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="screen-launcher" class="launcher-shell hidden">
+    <aside class="sidebar">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px;">
+        <strong style="font-size:18px;font-weight:900;">SOKO</strong>
+        <span class="pill">v1.0</span>
+      </div>
+
+      <nav class="nav-menu">
+        <button type="button" class="nav-item active" data-view="store">
+          <span data-i18n="navStore">المتجر</span>
+          <span class="pill" id="catalog-total-pill">500</span>
+        </button>
+        <button type="button" class="nav-item" data-view="library">
+          <span data-i18n="navLibrary">مكتبة الألعاب</span>
+          <span class="pill" id="lib-count-pill">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="account">
+          <span data-i18n="navAccount">الحساب</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <span data-i18n="navSettings">الإعدادات</span>
+        </button>
+      </nav>
+
+      <div id="side-user-box" class="sidebar-user">
+        <img id="side-user-avatar" src="" alt="Avatar" />
+        <div style="min-width:0;">
+          <div id="side-user-name" style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Player</div>
+          <div id="side-user-meta" style="font-size:11px;color:var(--muted);">Discord</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <strong id="main-view-heading" style="font-size:17px;">المتجر</strong>
+        <div class="cluster">
+          <button type="button" id="open-landing-from-app" class="btn sm" data-i18n="aboutPageBtn">صفحة التعريف</button>
+          <button type="button" id="top-lang-ar" class="btn sm primary">العربية</button>
+          <button type="button" id="top-lang-en" class="btn sm">English</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section id="view-store" class="view-section active">
+          <div class="toolbar">
+            <div class="cluster">
+              <input id="store-search" class="input" style="min-width:230px;" type="text" placeholder="ابحث في 500 لعبة..." />
+              <select id="store-sort" class="select">
+                <option value="rating">الأعلى تقييماً</option>
+                <option value="downloads">الأكثر تحميلاً</option>
+                <option value="newest">الأحدث إصداراً</option>
+                <option value="title">الاسم (A-Z)</option>
+              </select>
+            </div>
+            <div class="cluster">
+              <button type="button" id="btn-open-sources" class="btn sm primary" data-i18n="manageSourcesBtn">+ إضافة مصدر</button>
+              <button type="button" id="btn-add-local-store" class="btn sm" data-i18n="addFromFilesBtn">إضافة من الملفات</button>
+              <input id="local-file-picker" type="file" style="display:none;" />
+            </div>
+          </div>
+
+          <div id="store-categories" class="cats-row">
+            <button type="button" class="btn sm primary cat-btn" data-cat="all">الكل</button>
+            <button type="button" class="btn sm cat-btn" data-cat="horror">رعب</button>
+            <button type="button" class="btn sm cat-btn" data-cat="soulslike">سولز</button>
+            <button type="button" class="btn sm cat-btn" data-cat="action">أكشن</button>
+            <button type="button" class="btn sm cat-btn" data-cat="adventure">مغامرة</button>
+            <button type="button" class="btn sm cat-btn" data-cat="rpg">تقمص أدوار</button>
+            <button type="button" class="btn sm cat-btn" data-cat="survival">بقاء</button>
+            <button type="button" class="btn sm cat-btn" data-cat="indie">إندي</button>
+            <button type="button" class="btn sm cat-btn" data-cat="strategy">استراتيجية</button>
+            <button type="button" class="btn sm cat-btn" data-cat="sports">رياضة</button>
+          </div>
+
+          <div id="store-grid" class="games-grid"></div>
+          <div class="cluster" style="justify-content:center;margin-top:18px;">
+            <button type="button" id="load-more-games-btn" class="btn primary" data-i18n="showMoreBtn">عرض المزيد من الألعاب</button>
+          </div>
+        </section>
+
+        <section id="view-library" class="view-section">
+          <div class="panel-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h3 style="margin:0 0 4px;" data-i18n="libraryHeading">مكتبة ألعابك</h3>
+              <div id="active-session-banner" style="font-size:12px;color:#34d399;" data-i18n="noActiveSession">لا توجد لعبة قيد التشغيل حالياً.</div>
+            </div>
+            <button type="button" id="btn-add-local-lib" class="btn sm primary" data-i18n="addFromFilesBtn">إضافة من الملفات</button>
+          </div>
+          <div id="library-grid" class="games-grid"></div>
+        </section>
+
+        <section id="view-account" class="view-section">
+          <div class="panel-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <h3 style="margin:0;" data-i18n="accountHeading">إعدادات الحساب والخصوصية</h3>
+              <button type="button" id="toggle-privacy-btn" class="btn sm" data-i18n="togglePrivacyBtn">إخفاء / إظهار البيانات</button>
+            </div>
+
+            <div class="avatar-row" style="margin-bottom:16px;">
+              <img id="acc-avatar-img" class="avatar-circle" src="" alt="Avatar" />
+              <input id="acc-avatar-url" class="input" type="url" style="flex:1;min-width:200px;" placeholder="https://example.com/avatar.png" />
+              <label for="acc-avatar-file" class="btn sm" data-i18n="pickFile">من الملفات</label>
+              <input id="acc-avatar-file" type="file" accept="image/*" style="display:none;" />
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px;">
+              <div>
+                <label class="form-label" data-i18n="usernameLabel">اسم المستخدم</label>
+                <input id="acc-user-input" class="input" style="width:100%;" type="text" />
+              </div>
+              <div>
+                <label class="form-label" data-i18n="dobLabel">تاريخ الميلاد</label>
+                <input id="acc-dob-val" class="input" style="width:100%;" type="text" readonly />
+              </div>
+              <div>
+                <label class="form-label" data-i18n="providerLabel">مزود الربط</label>
+                <input id="acc-provider-val" class="input" style="width:100%;" type="text" readonly />
+              </div>
+            </div>
+
+            <div id="acc-feedback" class="error-banner"></div>
+
+            <div class="cluster">
+              <button type="button" id="acc-save-btn" class="btn primary" data-i18n="saveChanges">حفظ التعديلات</button>
+              <button type="button" id="acc-logout-btn" class="btn danger" data-i18n="logoutBtn">تسجيل الخروج</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-settings" class="view-section">
+          <div class="panel-box">
+            <h3 style="margin:0 0 6px;" data-i18n="settingsHeading">إعدادات SOKO Launcher</h3>
+
+            <div class="setting-row">
+              <div>
+                <strong data-i18n="setLangLabel">لغة الواجهة والاتجاه (RTL / LTR)</strong>
+                <div style="font-size:12px;color:var(--muted);" data-i18n="setLangDesc">تبديل فوري بين العربية والإنجليزية.</div>
+              </div>
+              <select id="set-lang-select" class="select">
+                <option value="ar">العربية (RTL)</option>
+                <option value="en">English (LTR)</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong data-i18n="setPlaytimeLabel">تتبع ساعات اللعب الفعلي</strong>
+                <div style="font-size:12px;color:var(--muted);" data-i18n="setPlaytimeDesc">حساب الوقت أثناء تشغيل الألعاب داخل المكتبة.</div>
+              </div>
+              <select id="set-track-playtime" class="select">
+                <option value="on" data-i18n="optEnabled">مفعّل</option>
+                <option value="off" data-i18n="optDisabled">متوقف</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong data-i18n="setCardsPerPageLabel">عدد الألعاب المعروضة في الصفحة</strong>
+                <div style="font-size:12px;color:var(--muted);" data-i18n="setCardsPerPageDesc">تحكم في كمية الكروت الظاهرة دفعة واحدة من أصل 500 لعبة.</div>
+              </div>
+              <select id="set-page-size" class="select">
+                <option value="24">24</option>
+                <option value="48">48</option>
+                <option value="100">100</option>
+                <option value="500">500</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong data-i18n="setSourcesLabel">مصادر التحميل (Custom Sources)</strong>
+                <div style="font-size:12px;color:var(--muted);" data-i18n="setSourcesDesc">إضافة أو إزالة مصادر التحميل الخاصة بك.</div>
+              </div>
+              <button type="button" id="set-open-sources-btn" class="btn sm primary" data-i18n="manageSourcesBtn">+ إضافة مصدر</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong data-i18n="setResetLabel">إعادة ضبط بيانات اللانشر</strong>
+                <div style="font-size:12px;color:var(--muted);" data-i18n="setResetDesc">مسح المكتبة والمصادر المحفوظة محلياً.</div>
+              </div>
+              <button type="button" id="set-reset-data-btn" class="btn sm danger" data-i18n="resetDataBtn">إعادة ضبط</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="detail-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h3 id="dm-title" style="margin:0;font-size:19px;font-weight:900;"></h3>
+        <button type="button" id="dm-close" class="btn sm">✕</button>
+      </div>
+      <img id="dm-cover" src="" alt="Cover" style="width:100%;height:210px;object-fit:cover;border-radius:12px;border:1px solid var(--border);margin-bottom:12px;" />
+      <p id="dm-desc" style="margin:0;color:#cbd5e1;font-size:13px;line-height:1.65;"></p>
+
+      <div class="specs-grid">
+        <div class="spec-item"><div style="font-size:11px;color:var(--muted);" data-i18n="specPub">الناشر</div><div id="dm-pub" style="font-size:13px;font-weight:700;margin-top:2px;"></div></div>
+        <div class="spec-item"><div style="font-size:11px;color:var(--muted);" data-i18n="specRel">تاريخ الإصدار</div><div id="dm-rel" style="font-size:13px;font-weight:700;margin-top:2px;"></div></div>
+        <div class="spec-item"><div style="font-size:11px;color:var(--muted);" data-i18n="specRat">التقييم</div><div id="dm-rat" style="font-size:13px;font-weight:700;margin-top:2px;"></div></div>
+        <div class="spec-item"><div style="font-size:11px;color:var(--muted);" data-i18n="specSize">الحجم</div><div id="dm-size" style="font-size:13px;font-weight:700;margin-top:2px;"></div></div>
+      </div>
+
+      <div class="panel-box" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <strong style="font-size:13px;" data-i18n="pickSourceForGame">اختر مصدراً للتحميل أو أضف مصدراً:</strong>
+          <button type="button" id="dm-add-src" class="btn sm" data-i18n="manageSourcesBtn">+ إضافة مصدر</button>
+        </div>
+        <div id="dm-sources-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sources-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:18px;font-weight:900;" data-i18n="sourcesModalTitle">إدارة المصادر (Sources)</h3>
+        <button type="button" id="sm-close" class="btn sm">✕</button>
+      </div>
+      <div class="cluster" style="margin-bottom:12px;">
+        <input id="src-name" class="input" style="flex:1;min-width:140px;" type="text" placeholder="اسم المصدر" />
+        <input id="src-url" class="input" style="flex:2;min-width:200px;" type="url" placeholder="https://example.com/source.json" />
+        <button type="button" id="src-add-btn" class="btn sm primary" data-i18n="addBtn">إضافة</button>
+      </div>
+      <div id="src-list"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function makeCoverSvg(title, genre, c1, c2) {
+        const t = String(title || "").replace(/[<>&"]/g, "");
+        const g = String(genre || "").replace(/[<>&"]/g, "");
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="' + c1 + '"/>' +
+          '<stop offset="100%" stop-color="' + c2 + '"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="640" height="360" fill="url(#g)"/>' +
+          '<circle cx="530" cy="80" r="110" fill="rgba(255,255,255,0.08)"/>' +
+          '<rect x="24" y="24" width="165" height="30" rx="7" fill="rgba(8,11,16,0.7)"/>' +
+          '<text x="106" y="44" text-anchor="middle" fill="#e2e8f0" font-size="13" font-family="sans-serif" font-weight="bold">' + g + '</text>' +
+          '<text x="26" y="280" fill="#ffffff" font-size="30" font-family="sans-serif" font-weight="900">' + t + '</text>' +
+          '<text x="26" y="316" fill="rgba(255,255,255,0.72)" font-size="14" font-family="sans-serif">SOKO LAUNCHER v1.0</text>' +
+          '</svg>';
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      }
+
+      const CATEGORIES = ["horror", "soulslike", "action", "adventure", "rpg", "survival", "indie", "strategy", "sports"];
+      const PALETTES = [
+        ["#3b131e", "#0c0f17"],
+        ["#1e2647", "#0a0e17"],
+        ["#12322b", "#090f14"],
+        ["#3a2510", "#111218"],
+        ["#2a183d", "#0c0f18"],
+        ["#132b42", "#090e16"]
+      ];
+      const PUBLISHERS = ["SOKO Studios", "Nightfall Interactive", "Vanguard Games", "Aether Publishing", "Ironclad Works", "Kurogane Soft"];
+
+      const FEATURED_SEED = [
+        { title: "Elden Ring", cat: "soulslike", rating: 4.9, downloads: 940000, release: "2022-02-25", publisher: "Bandai Namco / FromSoftware", size: "60 GB", descAr: "أكشن وتقمص أدوار من نمط السولز في عالم مفتوح شاسع مليء بالزعماء والمناطق المظلمة.", descEn: "Dark-fantasy action RPG across a vast open world with challenging bosses." },
+        { title: "Resident Evil 4 Remake", cat: "horror", rating: 4.9, downloads: 860000, release: "2023-03-24", publisher: "Capcom", size: "58 GB", descAr: "إعادة بناء حديثة لأسطورة رعب البقاء بمواجهة قرويين مصابين وألغاز متوترة.", descEn: "Modern survival-horror reimagining packed with tense encounters and atmosphere." },
+        { title: "Sekiro: Shadows Die Twice", cat: "soulslike", rating: 4.9, downloads: 780000, release: "2019-03-22", publisher: "Activision / FromSoftware", size: "25 GB", descAr: "قتال سيوف ياباني سريع يعتمد على التوقيت الدقيق وصد الهجمات.", descEn: "Fast-paced sword combat centered on posture deflections and stealth." },
+        { title: "Red Dead Redemption 2", cat: "adventure", rating: 4.9, downloads: 990000, release: "2019-11-05", publisher: "Rockstar Games", size: "118 GB", descAr: "مغامرة عالم مفتوح في الغرب الأمريكي بقصة سينمائية وتفاصيل دقيقة.", descEn: "Open-world Western epic with deep story and frontier exploration." },
+        { title: "Cyberpunk 2077", cat: "rpg", rating: 4.7, downloads: 890000, release: "2020-12-10", publisher: "CD PROJEKT RED", size: "75 GB", descAr: "تقمص أدوار في مدينة مستقبلية مليئة بالترقيات السيبرانية والمهام المتفرعة.", descEn: "Futuristic action RPG set in Night City with cyberware builds and choices." }
+      ];
+
+      const GAMES_500 = [];
+      for (let i = 1; i <= 500; i++) {
+        const seed = FEATURED_SEED[i - 1];
+        const cat = seed ? seed.cat : CATEGORIES[i % CATEGORIES.length];
+        const pal = PALETTES[i % PALETTES.length];
+        const padNum = String(i).padStart(3, "0");
+        const title = seed ? seed.title : ("SOKO Title #" + padNum);
+        const rating = seed ? seed.rating : Number((4.0 + ((i * 7) % 10) / 10).toFixed(1));
+        const downloads = seed ? seed.downloads : (15000 + ((i * 3791) % 850000));
+        const year = 2016 + (i % 10);
+        const month = String((i % 12) + 1).padStart(2, "0");
+        const day = String((i % 28) + 1).padStart(2, "0");
+        const release = seed ? seed.release : (year + "-" + month + "-" + day);
+        const publisher = seed ? seed.publisher : PUBLISHERS[i % PUBLISHERS.length];
+        const size = seed ? seed.size : ((18 + (i % 95)) + " GB");
+        const descAr = seed
+          ? seed.descAr
+          : ("لعبة " + title + " ضمن تصنيف " + cat + " مع أطوار لعب متعددة ودعم كامل لحساب الساعات عبر SOKO Launcher.");
+        const descEn = seed
+          ? seed.descEn
+          : (title + " in the " + cat + " genre featuring progression, exploration, and session tracking inside SOKO Launcher.");
+
+        GAMES_500.push({
+          id: "game-" + i,
+          title: title,
+          cat: cat,
+          rating: rating,
+          downloads: downloads,
+          release: release,
+          publisher: publisher,
+          size: size,
+          c1: pal[0],
+          c2: pal[1],
+          descAr: descAr,
+          descEn: descEn
+        });
+      }
+
+      const I18N = {
+        ar: {
+          openLauncherBtn: "فتح اللانشر",
+          releasePill: "الإصدار الأول - Release v1.0",
+          landHeroTitle: "منصة SOKO Launcher لإدارة الألعاب والمصادر",
+          landHeroDesc: "النسخة الأولى من SOKO Launcher مصممة لتجميع كتالوج الألعاب، إضافة مصادر التحميل الخاصة بك، ربط الألعاب من ملفاتك، وحساب ساعات اللعب الفعلية في واجهة تدعم العربية والإنجليزية.",
+          installLauncherBtn: "تثبيت اللانشر (اختصار سطح المكتب)",
+          startNowBtn: "ابدأ الآن في المتصفح",
+          feat1Title: "كتالوج ضخم (500 لعبة)",
+          feat1Desc: "تصفح 500 لعبة مصنفة (رعب، سولز، أكشن، مغامرة، تقمص أدوار، بقاء، إندي، استراتيجية، رياضة) مع الوصف والناشر والتاريخ والتقييم.",
+          feat2Title: "مصادر مخصصة وملفات محلية",
+          feat2Desc: "أضف مصادرك الخاصة للتحميل أو أضف ألعابك الموجودة على جهازك مباشرة إلى مكتبتك.",
+          feat3Title: "تشغيل وحساب ساعات اللعب",
+          feat3Desc: "شغّل الألعاب من المكتبة واحسب وقت اللعب الفعلي بالساعات والدقائق والثواني بشكل تلقائي.",
+          howToUseTitle: "طريقة الاستخدام",
+          howStep1: "1. حمّل ملف التثبيت/الاختصار من زر 'تثبيت اللانشر' لإنشاء اختصار على سطح المكتب، أو اضغط 'ابدأ الآن'.",
+          howStep2: "2. سجّل الدخول عبر Discord أو Google أو Microsoft ثم أكمل اسم المستخدم (3 أحرف فأكثر دون تكرار) وتاريخ الميلاد والصورة.",
+          howStep3: "3. أضف مصادرك من 'إضافة مصدر' واختر الألعاب من المتجر أو أضف ملفات ألعابك، ثم شغّلها من المكتبة لاحتساب ساعات اللعب.",
+          backToLanding: "صفحة التعريف",
+          welcomeTitle: "تسجيل الدخول إلى SOKO",
+          welcomeSub: "اختر مزود الحساب للمتابعة إلى إعداد ملفك الشخصي.",
+          loginDiscord: "تسجيل الدخول عبر Discord",
+          loginGoogle: "تسجيل الدخول عبر Google",
+          loginMicrosoft: "تسجيل الدخول عبر Microsoft",
+          setupTitle: "إعداد ملفك الشخصي",
+          setupSub: "اسم المستخدم 3 أحرف على الأقل ولا يتكرر (بالعربية أو الإنجليزية).",
+          usernameLabel: "اسم المستخدم",
+          dobLabel: "تاريخ الميلاد (اليوم / الشهر / السنة)",
+          avatarLabel: "صورة الحساب (رابط أو من الملفات)",
+          pickFile: "من الملفات",
+          backBtn: "رجوع",
+          enterLauncher: "دخول إلى اللانشر",
+          errShort: "يجب ألا يقل اسم المستخدم عن 3 أحرف.",
+          errTaken: "اسم المستخدم هذا مستخدم بالفعل، جرّب اسماً آخر.",
+          errDob: "يرجى اختيار اليوم والشهر والسنة.",
+          navStore: "المتجر",
+          navLibrary: "مكتبة الألعاب",
+          navAccount: "الحساب",
+          navSettings: "الإعدادات",
+          aboutPageBtn: "صفحة التعريف",
+          searchPh: "ابحث في 500 لعبة...",
+          sort: { rating: "الأعلى تقييماً", downloads: "الأكثر تحميلاً", newest: "الأحدث إصداراً", title: "الاسم (A-Z)" },
+          cats: {
+            all: "الكل", horror: "رعب", soulslike: "سولز", action: "أكشن", adventure: "مغامرة",
+            rpg: "تقمص أدوار", survival: "بقاء", indie: "إندي", strategy: "استراتيجية", sports: "رياضة"
+          },
+          manageSourcesBtn: "+ إضافة مصدر",
+          addFromFilesBtn: "إضافة من الملفات",
+          detailsBtn: "التفاصيل",
+          downloadBtn: "تحميل",
+          inLibBtn: "في المكتبة ✓",
+          showMoreBtn: "عرض المزيد من الألعاب",
+          libraryHeading: "مكتبة ألعابك",
+          noActiveSession: "لا توجد لعبة قيد التشغيل حالياً.",
+          runningGamePrefix: "قيد التشغيل الآن: ",
+          emptyLib: "المكتبة فارغة. أضف لعبة من المتجر عبر مصدرك أو أضف ملف لعبة من جهازك.",
+          playBtn: "تشغيل",
+          stopBtn: "إيقاف",
+          removeBtn: "إزالة",
+          playtimeLabel: "وقت اللعب",
+          accountHeading: "إعدادات الحساب والخصوصية",
+          togglePrivacyBtn: "إخفاء / إظهار البيانات",
+          providerLabel: "مزود الربط",
+          saveChanges: "حفظ التعديلات",
+          savedOk: "تم حفظ التعديلات.",
+          logoutBtn: "تسجيل الخروج",
+          settingsHeading: "إعدادات SOKO Launcher",
+          setLangLabel: "لغة الواجهة والاتجاه (RTL / LTR)",
+          setLangDesc: "تبديل فوري بين العربية والإنجليزية.",
+          setPlaytimeLabel: "تتبع ساعات اللعب الفعلي",
+          setPlaytimeDesc: "حساب الوقت أثناء تشغيل الألعاب داخل المكتبة.",
+          optEnabled: "مفعّل",
+          optDisabled: "متوقف",
+          setCardsPerPageLabel: "عدد الألعاب المعروضة في الصفحة",
+          setCardsPerPageDesc: "تحكم في كمية الكروت الظاهرة دفعة واحدة من أصل 500 لعبة.",
+          setSourcesLabel: "مصادر التحميل (Custom Sources)",
+          setSourcesDesc: "إضافة أو إزالة مصادر التحميل الخاصة بك.",
+          setResetLabel: "إعادة ضبط بيانات اللانشر",
+          setResetDesc: "مسح المكتبة والمصادر المحفوظة محلياً.",
+          resetDataBtn: "إعادة ضبط",
+          specPub: "الناشر",
+          specRel: "تاريخ الإصدار",
+          specRat: "التقييم",
+          specSize: "الحجم",
+          pickSourceForGame: "اختر مصدراً للتحميل أو أضف مصدراً:",
+          noSources: "لا توجد مصادر مضافة بعد.",
+          dlViaSource: "تحميل عبر المصدر",
+          sourcesModalTitle: "إدارة المصادر (Sources)",
+          addBtn: "إضافة",
+          delBtn: "حذف",
+          dayPh: "اليوم", monthPh: "الشهر", yearPh: "السنة",
+          localSource: "ملف محلي"
+        },
+        en: {
+          openLauncherBtn: "Open Launcher",
+          releasePill: "First Release - v1.0",
+          landHeroTitle: "SOKO Launcher - Games, Sources & Playtime",
+          landHeroDesc: "First release of SOKO Launcher featuring a 500-game catalog, custom download sources, local file additions, and real playtime tracking in Arabic and English.",
+          installLauncherBtn: "Install Launcher (Desktop Shortcut)",
+          startNowBtn: "Launch in Browser",
+          feat1Title: "500-Game Catalog",
+          feat1Desc: "Browse 500 games across Horror, Soulslike, Action, Adventure, RPG, Survival, Indie, Strategy, and Sports with full metadata.",
+          feat2Title: "Custom Sources & Local Files",
+          feat2Desc: "Add your own download sources or link games directly from your local files into your library.",
+          feat3Title: "Launch & Playtime Counter",
+          feat3Desc: "Launch games from your library and track real played time automatically.",
+          howToUseTitle: "How to Use",
+          howStep1: "1. Download the shortcut/installer via 'Install Launcher' for Desktop access, or click 'Launch in Browser'.",
+          howStep2: "2. Sign in with Discord, Google, or Microsoft, then set your unique username (min 3 chars), birth date, and avatar.",
+          howStep3: "3. Add your sources, add games from Store or local files, and launch from Library to track playtime.",
+          backToLanding: "About Page",
+          welcomeTitle: "Sign in to SOKO",
+          welcomeSub: "Choose a sign-in provider to continue to profile setup.",
+          loginDiscord: "Continue with Discord",
+          loginGoogle: "Continue with Google",
+          loginMicrosoft: "Continue with Microsoft",
+          setupTitle: "Set Up Your Profile",
+          setupSub: "Username must be at least 3 characters and unique.",
+          usernameLabel: "Username",
+          dobLabel: "Date of Birth (Day / Month / Year)",
+          avatarLabel: "Avatar (URL or Local File)",
+          pickFile: "From Files",
+          backBtn: "Back",
+          enterLauncher: "Enter Launcher",
+          errShort: "Username must be at least 3 characters long.",
+          errTaken: "This username is already taken.",
+          errDob: "Please choose day, month, and year.",
+          navStore: "Store",
+          navLibrary: "Library",
+          navAccount: "Account",
+          navSettings: "Settings",
+          aboutPageBtn: "About v1.0",
+          searchPh: "Search across 500 games...",
+          sort: { rating: "Highest Rated", downloads: "Most Downloaded", newest: "Newest Release", title: "Name (A-Z)" },
+          cats: {
+            all: "All", horror: "Horror", soulslike: "Soulslike", action: "Action", adventure: "Adventure",
+            rpg: "RPG", survival: "Survival", indie: "Indie", strategy: "Strategy", sports: "Sports"
+          },
+          manageSourcesBtn: "+ Add Source",
+          addFromFilesBtn: "Add from Files",
+          detailsBtn: "Details",
+          downloadBtn: "Download",
+          inLibBtn: "In Library ✓",
+          showMoreBtn: "Show More Games",
+          libraryHeading: "Your Game Library",
+          noActiveSession: "No game is currently running.",
+          runningGamePrefix: "Running now: ",
+          emptyLib: "Library is empty. Add games via your source or from local files.",
+          playBtn: "Play",
+          stopBtn: "Stop",
+          removeBtn: "Remove",
+          playtimeLabel: "Playtime",
+          accountHeading: "Account & Privacy",
+          togglePrivacyBtn: "Hide / Show Sensitive Info",
+          providerLabel: "Provider",
+          saveChanges: "Save Changes",
+          savedOk: "Saved.",
+          logoutBtn: "Log Out",
+          settingsHeading: "SOKO Launcher Settings",
+          setLangLabel: "Language & Direction (RTL / LTR)",
+          setLangDesc: "Instant switch between Arabic and English.",
+          setPlaytimeLabel: "Real Playtime Tracking",
+          setPlaytimeDesc: "Track active time while running games in Library.",
+          optEnabled: "Enabled",
+          optDisabled: "Disabled",
+          setCardsPerPageLabel: "Games Shown per View",
+          setCardsPerPageDesc: "Control how many cards display at once out of 500.",
+          setSourcesLabel: "Download Sources",
+          setSourcesDesc: "Add or remove your custom sources.",
+          setResetLabel: "Reset Launcher Data",
+          setResetDesc: "Clear saved library and sources.",
+          resetDataBtn: "Reset",
+          specPub: "Publisher",
+          specRel: "Release Date",
+          specRat: "Rating",
+          specSize: "Size",
+          pickSourceForGame: "Choose a source to download or add one:",
+          noSources: "No sources added yet.",
+          dlViaSource: "Download via Source",
+          sourcesModalTitle: "Manage Sources",
+          addBtn: "Add",
+          delBtn: "Delete",
+          dayPh: "Day", monthPh: "Month", yearPh: "Year",
+          localSource: "Local File"
+        }
+      };
+
+      const RESERVED = ["admin", "soko", "moderator", "support", "owner", "system"];
+      const defaultAvatar = makeCoverSvg("SOKO", "USER", "#4f46e5", "#0f172a");
+
+      function loadJson(k, fb) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k) || "null");
+          return parsed === null ? fb : parsed;
+        } catch (_) {
+          return fb;
+        }
+      }
+
+      let lang = localStorage.getItem("soko_lang") === "en" ? "en" : "ar";
+      let provider = "Discord";
+      let activeCategory = "all";
+      let activeView = "store";
+      let visibleLimit = Number(localStorage.getItem("soko_page_size") || "24");
+      let trackPlaytime = localStorage.getItem("soko_track_playtime") !== "off";
+      let privacyHidden = false;
+      let runningGameId = null;
+      let modalGame = null;
+
+      let currentUser = loadJson("soko_user", null);
+      let takenUsers = loadJson("soko_taken_users", []);
+      let sources = loadJson("soko_sources", []);
+      let library = loadJson("soko_library_v1", []);
+
+      function formatDuration(sec) {
+        const s = Math.max(0, Math.floor(Number(sec || 0)));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        return h + "h " + m + "m " + rem + "s";
+      }
+
+      function setScreen(name) {
+        ["landing", "welcome", "setup", "launcher"].forEach((id) => {
+          document.getElementById("screen-" + id).classList.toggle("hidden", id !== name);
+        });
+      }
+
+      function populateDob() {
+        const t = I18N[lang];
+        const dEl = document.getElementById("setup-day");
+        const mEl = document.getElementById("setup-month");
+        const yEl = document.getElementById("setup-year");
+        const pd = dEl.value;
+        const pm = mEl.value;
+        const py = yEl.value;
+
+        dEl.innerHTML = '<option value="">' + t.dayPh + "</option>";
+        for (let d = 1; d <= 31; d++) {
+          dEl.innerHTML += '<option value="' + String(d).padStart(2, "0") + '">' + d + "</option>";
+        }
+
+        const months = lang === "ar"
+          ? ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+          : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        mEl.innerHTML = '<option value="">' + t.monthPh + "</option>";
+        months.forEach((m, idx) => {
+          mEl.innerHTML += '<option value="' + String(idx + 1).padStart(2, "0") + '">' + m + "</option>";
+        });
+
+        yEl.innerHTML = '<option value="">' + t.yearPh + "</option>";
+        for (let y = 2020; y >= 1950; y--) {
+          yEl.innerHTML += '<option value="' + y + '">' + y + "</option>";
+        }
+
+        if (pd) dEl.value = pd;
+        if (pm) mEl.value = pm;
+        if (py) yEl.value = py;
+      }
+
+      function isNameTaken(name, ignoreName = "") {
+        const n = String(name || "").trim().toLowerCase();
+        if (!n) return false;
+        if (ignoreName && n === ignoreName.trim().toLowerCase()) return false;
+        if (RESERVED.includes(n)) return true;
+        return takenUsers.some((u) => String(u || "").trim().toLowerCase() === n);
+      }
+
+      function getGameCover(game) {
+        const gLabel = I18N[lang].cats[game.cat] || game.cat;
+        return makeCoverSvg(game.title, gLabel, game.c1, game.c2);
+      }
+
+      function renderStore() {
+        const t = I18N[lang];
+        const q = document.getElementById("store-search").value.trim().toLowerCase();
+        const sortBy = document.getElementById("store-sort").value;
+
+        document.querySelectorAll("#store-categories .cat-btn").forEach((b) => {
+          b.classList.toggle("primary", b.dataset.cat === activeCategory);
+          b.textContent = t.cats[b.dataset.cat] || b.dataset.cat;
+        });
+
+        const filtered = GAMES_500
+          .filter((g) => (activeCategory === "all" ? true : g.cat === activeCategory))
+          .filter((g) => {
+            if (!q) return true;
+            const cAr = (I18N.ar.cats[g.cat] || "").toLowerCase();
+            const cEn = (I18N.en.cats[g.cat] || "").toLowerCase();
+            return g.title.toLowerCase().includes(q) || g.publisher.toLowerCase().includes(q) || cAr.includes(q) || cEn.includes(q);
+          })
+          .sort((a, b) => {
+            if (sortBy === "downloads") return b.downloads - a.downloads;
+            if (sortBy === "newest") return b.release.localeCompare(a.release);
+            if (sortBy === "title") return a.title.localeCompare(b.title);
+            return b.rating - a.rating;
+          });
+
+        const slice = filtered.slice(0, visibleLimit);
+        const grid = document.getElementById("store-grid");
+        grid.innerHTML = "";
+
+        slice.forEach((game) => {
+          const saved = library.some((item) => item.id === game.id);
+          const card = document.createElement("article");
+          card.className = "game-card";
+          card.innerHTML =
+            '<div class="game-cover">' +
+            '<img src="' + getGameCover(game) + '" alt="' + game.title + '" />' +
+            '<span class="tag-genre">' + (t.cats[game.cat] || game.cat) + "</span>" +
+            '<span class="tag-rate">★ ' + game.rating.toFixed(1) + "</span>" +
+            "</div>" +
+            '<div class="game-body">' +
+            '<div class="game-title">' + game.title + "</div>" +
+            '<div class="game-meta">' + game.publisher + " • " + game.release + " • " + game.size + "</div>" +
+            '<div class="game-desc">' + (lang === "ar" ? game.descAr : game.descEn) + "</div>" +
+            '<div class="game-actions">' +
+            '<button type="button" class="btn sm btn-det">' + t.detailsBtn + "</button>" +
+            '<button type="button" class="btn sm ' + (saved ? "success" : "primary") + ' btn-dl">' + (saved ? t.inLibBtn : t.downloadBtn) + "</button>" +
+            "</div></div>";
+          card.querySelector(".game-cover").addEventListener("click", () => openGameDetail(game));
+          card.querySelector(".game-title").addEventListener("click", () => openGameDetail(game));
+          card.querySelector(".btn-det").addEventListener("click", () => openGameDetail(game));
+          card.querySelector(".btn-dl").addEventListener("click", () => openGameDetail(game));
+          grid.appendChild(card);
+        });
+
+        const moreBtn = document.getElementById("load-more-games-btn");
+        moreBtn.classList.toggle("hidden", slice.length >= filtered.length);
+      }
+
+      function renderLibrary() {
+        const t = I18N[lang];
+        document.getElementById("lib-count-pill").textContent = String(library.length);
+        const banner = document.getElementById("active-session-banner");
+        const runningItem = library.find((x) => x.id === runningGameId);
+        banner.textContent = runningItem ? (t.runningGamePrefix + runningItem.title) : t.noActiveSession;
+
+        const grid = document.getElementById("library-grid");
+        grid.innerHTML = "";
+
+        if (!library.length) {
+          grid.innerHTML = '<div class="panel-box" style="grid-column:1/-1;color:var(--muted);">' + t.emptyLib + "</div>";
+          return;
+        }
+
+        library.forEach((item) => {
+          const catGame = GAMES_500.find((g) => g.id === item.id);
+          const cover = catGame ? getGameCover(catGame) : makeCoverSvg(item.title, t.localSource, "#1f2937", "#090d14");
+          const isRunning = runningGameId === item.id;
+
+          const card = document.createElement("article");
+          card.className = "game-card";
+          card.innerHTML =
+            '<div class="game-cover">' +
+            '<img src="' + cover + '" alt="' + item.title + '" />' +
+            '<span class="tag-genre">' + (item.sourceName || t.localSource) + "</span>" +
+            "</div>" +
+            '<div class="game-body">' +
+            '<div class="game-title">' + item.title + "</div>" +
+            '<div class="game-meta">' + t.playtimeLabel + ': <strong id="pt-' + item.id + '">' + formatDuration(item.secondsPlayed || 0) + "</strong></div>" +
+            '<div class="game-actions">' +
+            '<button type="button" class="btn sm ' + (isRunning ? "danger" : "success") + ' btn-play">' + (isRunning ? t.stopBtn : t.playBtn) + "</button>" +
+            '<button type="button" class="btn sm btn-rem">' + t.removeBtn + "</button>" +
+            "</div></div>";
+
+          card.querySelector(".btn-play").addEventListener("click", () => {
+            runningGameId = runningGameId === item.id ? null : item.id;
+            renderLibrary();
+          });
+
+          card.querySelector(".btn-rem").addEventListener("click", () => {
+            if (runningGameId === item.id) runningGameId = null;
+            library = library.filter((x) => x.id !== item.id);
+            localStorage.setItem("soko_library_v1", JSON.stringify(library));
+            renderLibrary();
+            renderStore();
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      setInterval(() => {
+        if (!runningGameId || !trackPlaytime) return;
+        const idx = library.findIndex((x) => x.id === runningGameId);
+        if (idx < 0) return;
+        library[idx].secondsPlayed = Number(library[idx].secondsPlayed || 0) + 1;
+        localStorage.setItem("soko_library_v1", JSON.stringify(library));
+        const label = document.getElementById("pt-" + runningGameId);
+        if (label) label.textContent = formatDuration(library[idx].secondsPlayed);
+      }, 1000);
+
+      function addToLibrary(gameObj, sourceName) {
+        const exists = library.find((x) => x.id === gameObj.id);
+        if (!exists) {
+          library.unshift({
+            id: gameObj.id,
+            title: gameObj.title,
+            sourceName: sourceName || I18N[lang].localSource,
+            secondsPlayed: 0
+          });
+          localStorage.setItem("soko_library_v1", JSON.stringify(library));
+        }
+        renderLibrary();
+        renderStore();
+      }
+
+      function renderModalSources() {
+        const t = I18N[lang];
+        const box = document.getElementById("dm-sources-list");
+        box.innerHTML = "";
+        if (!sources.length) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--muted);">' + t.noSources + "</div>";
+          return;
+        }
+        sources.forEach((s) => {
+          const row = document.createElement("div");
+          row.className = "source-row";
+          row.innerHTML =
+            '<div style="min-width:0;"><div style="font-size:13px;font-weight:700;">' + s.name +
+            '</div><div style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;">' + s.url +
+            '</div></div><button type="button" class="btn sm primary">' + t.dlViaSource + "</button>";
+          row.querySelector("button").addEventListener("click", () => {
+            if (!modalGame) return;
+            addToLibrary(modalGame, s.name);
+            document.getElementById("detail-modal").classList.remove("open");
+            switchView("library");
+          });
+          box.appendChild(row);
+        });
+      }
+
+      function openGameDetail(game) {
+        modalGame = game;
+        document.getElementById("dm-title").textContent = game.title;
+        document.getElementById("dm-cover").src = getGameCover(game);
+        document.getElementById("dm-desc").textContent = lang === "ar" ? game.descAr : game.descEn;
+        document.getElementById("dm-pub").textContent = game.publisher;
+        document.getElementById("dm-rel").textContent = game.release;
+        document.getElementById("dm-rat").textContent = "★ " + game.rating.toFixed(1) + " (" + game.downloads.toLocaleString() + ")";
+        document.getElementById("dm-size").textContent = game.size;
+        renderModalSources();
+        document.getElementById("detail-modal").classList.add("open");
+      }
+
+      function renderSourcesList() {
+        const t = I18N[lang];
+        const list = document.getElementById("src-list");
+        list.innerHTML = "";
+        if (!sources.length) {
+          list.innerHTML = '<div style="font-size:12px;color:var(--muted);">' + t.noSources + "</div>";
+          return;
+        }
+        sources.forEach((s, idx) => {
+          const row = document.createElement("div");
+          row.className = "source-row";
+          row.innerHTML =
+            '<div style="min-width:0;"><div style="font-size:13px;font-weight:700;">' + s.name +
+            '</div><div style="font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;">' + s.url +
+            '</div></div><button type="button" class="btn sm danger">' + t.delBtn + "</button>";
+          row.querySelector("button").addEventListener("click", () => {
+            sources.splice(idx, 1);
+            localStorage.setItem("soko_sources", JSON.stringify(sources));
+            renderSourcesList();
+            renderModalSources();
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function syncAccountView() {
+        if (!currentUser) return;
+        const av = currentUser.avatar || defaultAvatar;
+        document.getElementById("side-user-avatar").src = av;
+        document.getElementById("side-user-name").textContent = currentUser.username;
+        document.getElementById("side-user-meta").textContent = currentUser.provider || "SOKO";
+
+        document.getElementById("acc-avatar-img").src = av;
+        document.getElementById("acc-user-input").value = currentUser.username;
+        document.getElementById("acc-dob-val").value = privacyHidden ? "••••-••-••" : (currentUser.dob || "");
+        document.getElementById("acc-provider-val").value = privacyHidden ? "••••••" : (currentUser.provider || "");
+        if (!av.startsWith("data:")) document.getElementById("acc-avatar-url").value = privacyHidden ? "" : av;
+      }
+
+      function switchView(v) {
+        activeView = v;
+        document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
+        document.querySelectorAll(".view-section").forEach((s) => s.classList.toggle("active", s.id === "view-" + v));
+        const t = I18N[lang];
+        const titles = { store: t.navStore, library: t.navLibrary, account: t.navAccount, settings: t.navSettings };
+        document.getElementById("main-view-heading").textContent = titles[v] || t.navStore;
+        if (v === "library") renderLibrary();
+        if (v === "account") syncAccountView();
+      }
+
+      function applyLanguage(nextLang) {
+        lang = nextLang === "en" ? "en" : "ar";
+        localStorage.setItem("soko_lang", lang);
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+        ["land-lang-ar", "auth-lang-ar", "top-lang-ar"].forEach((id) => document.getElementById(id).classList.toggle("primary", lang === "ar"));
+        ["land-lang-en", "auth-lang-en", "top-lang-en"].forEach((id) => document.getElementById(id).classList.toggle("primary", lang === "en"));
+        document.getElementById("set-lang-select").value = lang;
+
+        const t = I18N[lang];
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const k = node.dataset.i18n;
+          if (t[k]) node.textContent = t[k];
+        });
+
+        document.getElementById("store-search").placeholder = t.searchPh;
+        const sortEl = document.getElementById("store-sort");
+        sortEl.options[0].textContent = t.sort.rating;
+        sortEl.options[1].textContent = t.sort.downloads;
+        sortEl.options[2].textContent = t.sort.newest;
+        sortEl.options[3].textContent = t.sort.title;
+
+        populateDob();
+        renderStore();
+        renderLibrary();
+        switchView(activeView);
+      }
+
+      ["land-lang-ar", "auth-lang-ar", "top-lang-ar"].forEach((id) => document.getElementById(id).addEventListener("click", () => applyLanguage("ar")));
+      ["land-lang-en", "auth-lang-en", "top-lang-en"].forEach((id) => document.getElementById(id).addEventListener("click", () => applyLanguage("en")));
+
+      document.getElementById("go-to-app-btn").addEventListener("click", () => {
+        if (currentUser && currentUser.username) { syncAccountView(); setScreen("launcher"); switchView("store"); }
+        else setScreen("welcome");
+      });
+      document.getElementById("hero-start-btn").addEventListener("click", () => setScreen("welcome"));
+      document.getElementById("back-to-landing-btn").addEventListener("click", () => setScreen("landing"));
+      document.getElementById("open-landing-from-app").addEventListener("click", () => setScreen("landing"));
+
+      document.getElementById("download-installer-btn").addEventListener("click", () => {
+        const urlContent = "[InternetShortcut]\r\nURL=" + window.location.href + "\r\n";
+        const blob = new Blob([urlContent], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "SOKO-Launcher-v1.url";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      function beginSetup(prov) {
+        provider = prov;
+        document.getElementById("setup-provider-tag").textContent = prov.toUpperCase();
+        document.getElementById("setup-avatar-img").src = defaultAvatar;
+        document.getElementById("setup-err").classList.remove("show");
+        if (prov === "Discord") {
+          try { window.open("http://localhost:4000/auth/discord", "_blank", "noopener"); } catch (_) {}
+        }
+        setScreen("setup");
+      }
+
+      document.getElementById("btn-auth-discord").addEventListener("click", () => beginSetup("Discord"));
+      document.getElementById("btn-auth-google").addEventListener("click", () => beginSetup("Google"));
+      document.getElementById("btn-auth-ms").addEventListener("click", () => beginSetup("Microsoft"));
+      document.getElementById("setup-back-btn").addEventListener("click", () => setScreen("welcome"));
+
+      function wireAvatar(urlId, fileId, imgId, onChange) {
+        const u = document.getElementById(urlId);
+        const f = document.getElementById(fileId);
+        const img = document.getElementById(imgId);
+        u.addEventListener("change", () => { if (!u.value.trim()) return; img.src = u.value.trim(); if (onChange) onChange(u.value.trim()); });
+        f.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const r = new FileReader();
+          r.onload = () => { const d = String(r.result || ""); img.src = d; u.value = ""; if (onChange) onChange(d); };
+          r.readAsDataURL(file);
+        });
+      }
+
+      wireAvatar("setup-avatar-url", "setup-avatar-file", "setup-avatar-img");
+      wireAvatar("acc-avatar-url", "acc-avatar-file", "acc-avatar-img", (src) => {
+        if (!currentUser) return;
+        currentUser.avatar = src;
+        localStorage.setItem("soko_user", JSON.stringify(currentUser));
+        syncAccountView();
+      });
+
+      document.getElementById("setup-enter-btn").addEventListener("click", () => {
+        const t = I18N[lang];
+        const err = document.getElementById("setup-err");
+        const username = document.getElementById("setup-user-input").value.trim();
+        const d = document.getElementById("setup-day").value;
+        const m = document.getElementById("setup-month").value;
+        const y = document.getElementById("setup-year").value;
+        const avatar = document.getElementById("setup-avatar-img").src || defaultAvatar;
+
+        if (username.length < 3) { err.textContent = t.errShort; err.classList.add("show"); return; }
+        if (isNameTaken(username)) { err.textContent = t.errTaken; err.classList.add("show"); return; }
+        if (!d || !m || !y) { err.textContent = t.errDob; err.classList.add("show"); return; }
+
+        err.classList.remove("show");
+        currentUser = { username: username, dob: y + "-" + m + "-" + d, avatar: avatar, provider: provider };
+        takenUsers.push(username);
+        localStorage.setItem("soko_taken_users", JSON.stringify(takenUsers));
+        localStorage.setItem("soko_user", JSON.stringify(currentUser));
+
+        syncAccountView();
+        setScreen("launcher");
+        switchView("store");
+      });
+
+      document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+      document.getElementById("side-user-box").addEventListener("click", () => switchView("account"));
+
+      document.getElementById("store-search").addEventListener("input", renderStore);
+      document.getElementById("store-sort").addEventListener("change", renderStore);
+      document.getElementById("store-categories").addEventListener("click", (e) => {
+        const b = e.target.closest(".cat-btn");
+        if (!b) return;
+        activeCategory = b.dataset.cat;
+        renderStore();
+      });
+      document.getElementById("load-more-games-btn").addEventListener("click", () => {
+        visibleLimit += 48;
+        renderStore();
+      });
+
+      const filePicker = document.getElementById("local-file-picker");
+      document.getElementById("btn-add-local-store").addEventListener("click", () => filePicker.click());
+      document.getElementById("btn-add-local-lib").addEventListener("click", () => filePicker.click());
+      filePicker.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const clean = file.name.replace(/\.[^/.]+$/, "");
+        addToLibrary({ id: "local-" + Date.now(), title: clean }, I18N[lang].localSource);
+        filePicker.value = "";
+        switchView("library");
+      });
+
+      const openSrcModal = () => { renderSourcesList(); document.getElementById("sources-modal").classList.add("open"); };
+      document.getElementById("btn-open-sources").addEventListener("click", openSrcModal);
+      document.getElementById("set-open-sources-btn").addEventListener("click", openSrcModal);
+      document.getElementById("dm-add-src").addEventListener("click", openSrcModal);
+      document.getElementById("sm-close").addEventListener("click", () => document.getElementById("sources-modal").classList.remove("open"));
+      document.getElementById("dm-close").addEventListener("click", () => document.getElementById("detail-modal").classList.remove("open"));
+
+      document.getElementById("src-add-btn").addEventListener("click", () => {
+        const name = document.getElementById("src-name").value.trim();
+        const url = document.getElementById("src-url").value.trim();
+        if (!name || !url) return;
+        sources.push({ name: name, url: url });
+        localStorage.setItem("soko_sources", JSON.stringify(sources));
+        document.getElementById("src-name").value = "";
+        document.getElementById("src-url").value = "";
+        renderSourcesList();
+        renderModalSources();
+      });
+
+      document.getElementById("toggle-privacy-btn").addEventListener("click", () => {
+        privacyHidden = !privacyHidden;
+        syncAccountView();
+      });
+
+      document.getElementById("acc-save-btn").addEventListener("click", () => {
+        if (!currentUser) return;
+        const t = I18N[lang];
+        const fb = document.getElementById("acc-feedback");
+        const next = document.getElementById("acc-user-input").value.trim();
+        if (next.length < 3) { fb.textContent = t.errShort; fb.style.background = "rgba(220,38,38,0.16)"; fb.classList.add("show"); return; }
+        if (isNameTaken(next, currentUser.username)) { fb.textContent = t.errTaken; fb.style.background = "rgba(220,38,38,0.16)"; fb.classList.add("show"); return; }
+
+        takenUsers = takenUsers.filter((u) => String(u).toLowerCase() !== currentUser.username.toLowerCase());
+        takenUsers.push(next);
+        currentUser.username = next;
+        localStorage.setItem("soko_taken_users", JSON.stringify(takenUsers));
+        localStorage.setItem("soko_user", JSON.stringify(currentUser));
+        syncAccountView();
+        fb.textContent = t.savedOk;
+        fb.style.background = "rgba(21,128,61,0.22)";
+        fb.classList.add("show");
+      });
+
+      document.getElementById("acc-logout-btn").addEventListener("click", () => {
+        runningGameId = null;
+        localStorage.removeItem("soko_user");
+        currentUser = null;
+        setScreen("welcome");
+      });
+
+      document.getElementById("set-lang-select").addEventListener("change", (e) => applyLanguage(e.target.value));
+      document.getElementById("set-track-playtime").value = trackPlaytime ? "on" : "off";
+      document.getElementById("set-track-playtime").addEventListener("change", (e) => {
+        trackPlaytime = e.target.value === "on";
+        localStorage.setItem("soko_track_playtime", trackPlaytime ? "on" : "off");
+      });
+      document.getElementById("set-page-size").value = String(visibleLimit);
+      document.getElementById("set-page-size").addEventListener("change", (e) => {
+        visibleLimit = Number(e.target.value || "24");
+        localStorage.setItem("soko_page_size", String(visibleLimit));
+        renderStore();
+      });
+      document.getElementById("set-reset-data-btn").addEventListener("click", () => {
+        runningGameId = null;
+        library = [];
+        sources = [];
+        localStorage.removeItem("soko_library_v1");
+        localStorage.removeItem("soko_sources");
+        renderLibrary();
+        renderStore();
+      });
+
+      applyLanguage(lang);
+      setScreen("landing");
+    })();
+  </script>
+</body>
+</html>
